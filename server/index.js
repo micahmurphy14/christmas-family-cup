@@ -8,7 +8,7 @@ import { WebSocketServer } from "ws";
 import { createRoomStore } from "./game.js";
 import { networkInfo } from "./network.js";
 import { hostedNetworkInfo } from "./origin.js";
-import { loadRooms, saveRoomsNow, saveRoomsSoon } from "./persist.js";
+import { loadRoomsCompat as loadRooms, saveRoomsNow, saveRoomsSoon } from "./persist.js";
 import { startTunnel, stopTunnel, tunnelDisabled, tunnelInfo } from "./tunnel.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
