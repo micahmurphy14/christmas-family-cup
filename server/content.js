@@ -1,0 +1,133 @@
+export const ROOM_CODES = [
+  "SNOW", "STAR", "TREE", "NOEL", "GIFT", "YULE", "JOLY", "COZY",
+  "MINT", "BELL", "HOPE", "JOYS", "ELFS", "SLEI", "PINE", "GOLD",
+];
+
+export const TEAMS = [
+  { id: "reindeer", name: "Team Reindeer", color: "#c41e3a", accent: "#f4d27a" },
+  { id: "elves", name: "Team Elves", color: "#1f8a4c", accent: "#d7f5c8" },
+  { id: "snowmen", name: "Team Snowmen", color: "#3d7ea6", accent: "#e8f6ff" },
+  { id: "gingerbread", name: "Team Gingerbread", color: "#b56a2b", accent: "#ffe0b8" },
+];
+
+export { TRIVIA } from "./triviaQuestions.js";
+
+export const FEUD_BOARDS = [
+  {
+    id: "f1",
+    prompt: "Name something people always forget to buy before Christmas Eve",
+    answers: [
+      { text: "Wrapping paper", points: 28, aliases: ["wrapping", "gift wrap", "paper"] },
+      { text: "Batteries", points: 22, aliases: ["battery", "aa batteries"] },
+      { text: "Tape", points: 16, aliases: ["scotch tape", "packing tape"] },
+      { text: "Gift tags", points: 14, aliases: ["tags", "name tags", "to and from tags"] },
+      { text: "A last-minute gift", points: 12, aliases: ["gift", "present", "last minute gift"] },
+      { text: "Holiday cards", points: 8, aliases: ["cards", "christmas cards", "greeting cards"] },
+    ],
+  },
+  {
+    id: "f2",
+    prompt: "Top things you see in a classic Christmas movie",
+    answers: [
+      { text: "Snow", points: 26, aliases: ["snowing", "snowfall"] },
+      { text: "A Christmas tree", points: 22, aliases: ["tree", "christmas tree"] },
+      { text: "A family reunion", points: 18, aliases: ["family", "reunion", "family gathering"] },
+      { text: "A Christmas miracle", points: 14, aliases: ["miracle", "answered prayer"] },
+      { text: "A cozy sweater", points: 12, aliases: ["sweater", "christmas sweater", "ugly sweater"] },
+      { text: "Hot cocoa", points: 8, aliases: ["cocoa", "hot chocolate", "chocolate"] },
+    ],
+  },
+  {
+    id: "f3",
+    prompt: "Best foods on a Christmas dinner table",
+    answers: [
+      { text: "Turkey or ham", points: 30, aliases: ["turkey", "ham", "roast"] },
+      { text: "Mashed potatoes", points: 20, aliases: ["potatoes", "mash", "mashed potato"] },
+      { text: "Stuffing", points: 16, aliases: ["dressing", "stuffing"] },
+      { text: "Pie", points: 14, aliases: ["pumpkin pie", "apple pie", "pecan pie"] },
+      { text: "Rolls", points: 12, aliases: ["bread", "dinner rolls", "biscuits"] },
+      { text: "Gravy", points: 8, aliases: ["gravy boat"] },
+    ],
+  },
+  {
+    id: "f4",
+    prompt: "Classic Christmas songs everyone knows the chorus to",
+    answers: [
+      { text: "Jingle Bells", points: 28, aliases: ["jingle bell", "jingle"] },
+      { text: "Rudolph the Red-Nosed Reindeer", points: 20, aliases: ["rudolph", "red nosed reindeer"] },
+      { text: "Deck the Halls", points: 16, aliases: ["deck the halls", "fa la la"] },
+      { text: "Joy to the World", points: 14, aliases: ["joy to the world"] },
+      { text: "Frosty the Snowman", points: 12, aliases: ["frosty", "frosty snowman"] },
+      { text: "Silent Night", points: 10, aliases: ["silent night"] },
+    ],
+  },
+  {
+    id: "f5",
+    prompt: "Things that can go wrong on Christmas morning",
+    answers: [
+      { text: "Missing batteries", points: 24, aliases: ["batteries", "no batteries", "dead batteries"] },
+      { text: "A gift is not assembled", points: 20, aliases: ["not assembled", "needs assembly", "some assembly required"] },
+      { text: "A toy breaks", points: 18, aliases: ["broken toy", "toy broke", "broken gift"] },
+      { text: "Someone oversleeps", points: 14, aliases: ["oversleep", "slept in", "late riser"] },
+      { text: "The wrong size", points: 14, aliases: ["wrong present", "wrong size", "wrong gift"] },
+      { text: "A pet opens the presents", points: 10, aliases: ["dog", "cat", "pet", "dog opens gifts"] },
+    ],
+  },
+  {
+    id: "f6",
+    prompt: "Thoughtful gifts that make a family smile",
+    answers: [
+      { text: "A handwritten note", points: 28, aliases: ["note", "letter", "card", "handwritten letter"] },
+      { text: "Homemade treats", points: 22, aliases: ["cookies", "treats", "baked goods", "homemade cookies"] },
+      { text: "A family photo", points: 16, aliases: ["photo", "picture", "family picture"] },
+      { text: "A warm blanket", points: 14, aliases: ["blanket", "quilt"] },
+      { text: "A favorite book", points: 12, aliases: ["book", "storybook", "bible"] },
+      { text: "Time together", points: 8, aliases: ["family time", "together", "a day together"] },
+    ],
+  },
+];
+
+export const CHARADES = [
+  { id: "c1", difficulty: "Easy", prompt: "Building a snowman" },
+  { id: "c2", difficulty: "Easy", prompt: "Opening a Christmas present" },
+  { id: "c3", difficulty: "Easy", prompt: "Hanging stockings by the fireplace" },
+  { id: "c4", difficulty: "Easy", prompt: "Decorating a Christmas tree" },
+  { id: "c5", difficulty: "Easy", prompt: "Riding in Santa's sleigh" },
+  { id: "c6", difficulty: "Easy", prompt: "Making a snow angel" },
+  { id: "c7", difficulty: "Easy", prompt: "Sipping a mug of hot cocoa" },
+  { id: "c8", difficulty: "Easy", prompt: "Wrapping a gift" },
+  { id: "c9", difficulty: "Easy", prompt: "Ringing jingle bells" },
+  { id: "c10", difficulty: "Easy", prompt: "Ice skating on a frozen pond" },
+  { id: "c11", difficulty: "Easy", prompt: "Putting a star on top of the tree" },
+  { id: "c12", difficulty: "Easy", prompt: "Feeding Santa's reindeer" },
+  { id: "c13", difficulty: "Easy", prompt: "Caroling at a neighbor's door" },
+  { id: "c14", difficulty: "Easy", prompt: "Catching snowflakes on your tongue" },
+  { id: "c15", difficulty: "Medium", prompt: "Buddy the Elf eating spaghetti" },
+  { id: "c16", difficulty: "Medium", prompt: "Kevin carrying pizza boxes home" },
+  { id: "c17", difficulty: "Medium", prompt: "The Grinch's heart growing three sizes" },
+  { id: "c18", difficulty: "Medium", prompt: "Ralphie waiting in line to see Santa" },
+  { id: "c19", difficulty: "Medium", prompt: "George Bailey running through town" },
+  { id: "c20", difficulty: "Medium", prompt: "The Polar Express conductor" },
+  { id: "c21", difficulty: "Medium", prompt: "Frosty the Snowman coming to life" },
+  { id: "c22", difficulty: "Medium", prompt: "Rudolph leading the sleigh" },
+  { id: "c23", difficulty: "Medium", prompt: "Scrooge waking up on Christmas morning" },
+  { id: "c24", difficulty: "Medium", prompt: "Mary and Joseph traveling to Bethlehem" },
+  { id: "c25", difficulty: "Medium", prompt: "Shepherds watching their flocks" },
+  { id: "c26", difficulty: "Medium", prompt: "Wise men following the star" },
+  { id: "c27", difficulty: "Hard", prompt: "The angel appearing to the shepherds" },
+  { id: "c28", difficulty: "Hard", prompt: "Santa coming down the chimney" },
+  { id: "c29", difficulty: "Hard", prompt: "Untangling a knot of Christmas lights" },
+  { id: "c30", difficulty: "Hard", prompt: "The dog playing with wrapping paper" },
+  { id: "c31", difficulty: "Hard", prompt: "Hanging Christmas lights on the house" },
+  { id: "c32", difficulty: "Hard", prompt: "An elf making toys in the workshop" },
+  { id: "c33", difficulty: "Hard", prompt: "Mary and Joseph finding no room at the inn" },
+  { id: "c34", difficulty: "Hard", prompt: "A choir singing Silent Night" },
+  { id: "c35", difficulty: "Hard", prompt: "Reading the Christmas story together" },
+  { id: "c36", difficulty: "Easy", prompt: "Mailing a letter to Santa" },
+  { id: "c37", difficulty: "Easy", prompt: "Building a gingerbread house" },
+  { id: "c38", difficulty: "Medium", prompt: "The Little Drummer Boy playing his drum" },
+  { id: "c39", difficulty: "Hard", prompt: "Joseph leading the donkey to Bethlehem" },
+  { id: "c40", difficulty: "Easy", prompt: "Building a snow fort with the family" },
+  { id: "c41", difficulty: "Medium", prompt: "Lighting the Advent candles" },
+  { id: "c42", difficulty: "Hard", prompt: "Baby Jesus lying in a manger" },
+];
