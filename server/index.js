@@ -17,7 +17,7 @@ const DIST = path.join(ROOT, "dist");
 let listenPort = Number(process.env.PORT) || 3000;
 
 const store = createRoomStore();
-store.load(loadRooms());
+store.load(await loadRooms());
 
 const app = express();
 app.set("trust proxy", 1);
@@ -288,8 +288,9 @@ setInterval(() => {
 
 function shutdown() {
   stopTunnel();
-  saveRoomsNow(store.persistList());
-  process.exit(0);
+  saveRoomsNow(store.persistList()).finally(() => {
+    process.exit(0);
+  });
 }
 
 process.on("SIGINT", shutdown);

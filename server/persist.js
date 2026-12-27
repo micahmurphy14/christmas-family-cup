@@ -1,31 +1,47 @@
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { sql } from "./db.js";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const DATA_DIR = path.join(ROOT, "data");
-const DATA_FILE = path.join(DATA_DIR, "rooms.json");
-
-try {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-} catch (error) {
-  console.error("Could not create the data folder", DATA_DIR, error.message);
-}
-
-export function loadRooms() {
+export async function loadRooms() {
   try {
-    if (!fs.existsSync(DATA_FILE)) return [];
-    const raw = fs.readFileSync(DATA_FILE, "utf8");
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed;
-  } catch {
+    const rows = await sql("select room from cup_rooms");
+    return rows
+      .map((row) => (typeof row.room === "string" ? JSON.parse(row.room) : row.room))
+      .filter((room) => room && typeof room === "object");
+  } catch (error) {
+    console.error("Failed to load rooms", error.message);
     return [];
   }
 }
 
 let saveTimer = null;
 let pendingRooms = null;
+let saveChain = Promise.resolve();
+
+async function writeRooms(rooms) {
+  const snapshot = Array.isArray(rooms) ? rooms : [];
+  const codes = snapshot.map((room) => String(room.code || "").toUpperCase()).filter(Boolean);
+  for (const room of snapshot) {
+    const code = String(room.code || "").toUpperCase();
+    if (!code) continue;
+    await sql(
+      `insert into cup_rooms (code, room, updated_at)
+       values ($1, $2::jsonb, now())
+       on conflict (code) do update set room = excluded.room, updated_at = now()`,
+      [code, JSON.stringify(room)],
+    );
+  }
+  if (codes.length === 0) {
+    await sql("delete from cup_rooms");
+    return;
+  }
+  await sql("delete from cup_rooms where not (code = any($1::text[]))", [codes]);
+}
+
+function enqueueSave(rooms) {
+  saveChain = saveChain.then(() => writeRooms(rooms)).catch((error) => {
+    console.error("Failed to persist rooms", error.message);
+  });
+  return saveChain;
+}
 
 export function saveRoomsSoon(rooms) {
   pendingRooms = rooms;
@@ -34,24 +50,15 @@ export function saveRoomsSoon(rooms) {
     saveTimer = null;
     const snapshot = pendingRooms;
     pendingRooms = null;
-    try {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
-      const tmp = `${DATA_FILE}.tmp`;
-      fs.writeFileSync(tmp, JSON.stringify(snapshot));
-      fs.renameSync(tmp, DATA_FILE);
-    } catch (error) {
-      console.error("Failed to persist rooms", error.message);
-    }
+    enqueueSave(snapshot);
   }, 150);
 }
 
-export function saveRoomsNow(rooms) {
-  try {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-    const tmp = `${DATA_FILE}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify(rooms));
-    fs.renameSync(tmp, DATA_FILE);
-  } catch (error) {
-    console.error("Failed to persist rooms", error.message);
+export async function saveRoomsNow(rooms) {
+  if (saveTimer) {
+    clearTimeout(saveTimer);
+    saveTimer = null;
   }
+  pendingRooms = null;
+  await enqueueSave(rooms);
 }

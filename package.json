@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "node server/index.js",
-    "build": "node -e \"if (!require('fs').existsSync('dist/index.html')) { console.error('dist/index.html is missing'); process.exit(1); }\"",
+    "build": "node -e \"if (!require('fs').existsSync('dist/index.html')) { console.error('dist/index.html is missing'); process.exit(1); }\" && node scripts/migrate.mjs",
     "start": "node server/index.js",
     "test": "playwright test",
     "test:unit": "node --test tests/unit/*.test.js"
@@ -15,7 +15,9 @@
     "node": ">=18"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.3.14",
     "express": "^5.3.0",
+    "pg": "^8.16.3",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
