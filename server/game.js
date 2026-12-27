@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { CHARADES, FEUD_BOARDS, ROOM_CODES, TEAMS, TRIVIA } from "./content.js";
 import { findFeudMatch } from "./match.js";
-import { prepareTriviaDeck, TRIVIA_BUFFER_MS } from "./trivia.js";
+import { prepareTriviaDeck, shuffleInPlace, TRIVIA_BUFFER_MS } from "./trivia.js";
 
 const MAX_PLAYERS = 32;
 const MAX_NAME = 20;
@@ -68,6 +68,8 @@ export function createRoomStore() {
       player.connected = false;
     }
     room.hostConnected = false;
+    room.triviaCount = allowedTriviaCount(room.triviaCount);
+    room.usedTriviaIds = Array.isArray(room.usedTriviaIds) ? room.usedTriviaIds : [];
     return room;
   }
 
@@ -117,6 +119,8 @@ export function createRoomStore() {
       teamCount: 2,
       stageSelect: "full",
       triviaSeconds: 20,
+      triviaCount: 25,
+      usedTriviaIds: [],
       charadesSeconds: 60,
       phase: "lobby",
       hostConnected: false,
@@ -350,8 +354,29 @@ export function createRoomStore() {
     return [...CHARADES, ...custom];
   }
 
+  function allowedTriviaCount(value) {
+    const count = Number(value);
+    return count === 25 ? 25 : 25;
+  }
+
+  function selectTriviaQuestions(room) {
+    const deck = triviaDeck(room);
+    const wanted = Math.min(allowedTriviaCount(room.triviaCount), deck.length);
+    const used = new Set(Array.isArray(room.usedTriviaIds) ? room.usedTriviaIds : []);
+    const unused = shuffleInPlace(deck.filter((question) => !used.has(question.id)));
+    const picked = unused.slice(0, wanted);
+    if (picked.length < wanted) {
+      const refill = shuffleInPlace(deck.filter((question) => !picked.some((item) => item.id === question.id)));
+      picked.push(...refill.slice(0, wanted - picked.length));
+      room.usedTriviaIds = picked.map((question) => question.id);
+    } else {
+      room.usedTriviaIds = [...used, ...picked.map((question) => question.id)];
+    }
+    return prepareTriviaDeck(picked);
+  }
+
   function startTrivia(room) {
-    const questions = prepareTriviaDeck(triviaDeck(room));
+    const questions = selectTriviaQuestions(room);
     room.paused = false;
     room.pauseStartedAt = null;
     room.trivia = {
@@ -866,6 +891,7 @@ export function createRoomStore() {
     room.finale = null;
     room.paused = false;
     room.pauseStartedAt = null;
+    room.usedTriviaIds = Array.isArray(room.usedTriviaIds) ? room.usedTriviaIds : [];
     resetScores(room);
     room.lastEvent = { type: "play_again", at: now() };
     touch(room);
@@ -1013,6 +1039,11 @@ export function createRoomStore() {
         if (room.phase !== "lobby") throw Object.assign(new Error("Timers are locked after start"), { status: 400 });
         room.triviaSeconds = clamp(Number(payload.triviaSeconds) || 20, 5, 60);
         room.charadesSeconds = clamp(Number(payload.charadesSeconds) || 60, 10, 120);
+        touch(room);
+        break;
+      case "setTriviaCount":
+        if (room.phase !== "lobby") throw Object.assign(new Error("Trivia length is locked after start"), { status: 400 });
+        room.triviaCount = allowedTriviaCount(payload.triviaCount);
         touch(room);
         break;
       case "setSnow":
@@ -1349,6 +1380,7 @@ export function createRoomStore() {
       teamCount: room.teamCount,
       stageSelect: room.stageSelect,
       triviaSeconds: room.triviaSeconds,
+      triviaCount: allowedTriviaCount(room.triviaCount),
       charadesSeconds: room.charadesSeconds,
       snow: room.snow,
       paused: Boolean(room.paused),
