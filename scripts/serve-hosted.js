@@ -2,7 +2,7 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { handleApi } from "../server/httpApi.js";
+import handler from "../api/handler.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.join(ROOT, "dist");
@@ -39,19 +39,44 @@ function readBody(req) {
   });
 }
 
+function vercelApiRewrite(pathname) {
+  if (!pathname.startsWith("/api/")) return null;
+  const rest = pathname.slice("/api/".length).replace(/\/+$/, "");
+  if (!rest || rest === "index") return { pathname: "/api/index", search: "" };
+  return { pathname: "/api/index", search: `__path=${encodeURIComponent(rest)}` };
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url || "/", `http://${req.headers.host || "127.0.0.1"}`);
-    if (url.pathname.startsWith("/api/")) {
+    const rewritten = vercelApiRewrite(url.pathname);
+    if (rewritten) {
       const raw = req.method === "GET" || req.method === "HEAD" ? "" : await readBody(req);
-      const result = await handleApi({
+      const search = new URLSearchParams(url.searchParams);
+      if (rewritten.search) {
+        const extra = new URLSearchParams(rewritten.search);
+        for (const [key, value] of extra.entries()) search.set(key, value);
+      }
+      const fakeReq = {
         method: req.method,
-        path: url.pathname,
-        query: Object.fromEntries(url.searchParams.entries()),
+        url: `${rewritten.pathname}?${search.toString()}`,
+        query: Object.fromEntries(search.entries()),
         body: raw,
         headers: req.headers,
-      });
-      send(res, result.status, JSON.stringify(result.body), { "Content-Type": "application/json; charset=utf-8" });
+      };
+      const fakeRes = {
+        statusCode: 200,
+        status(code) {
+          this.statusCode = code;
+          return this;
+        },
+        json(payload) {
+          send(res, this.statusCode, JSON.stringify(payload), {
+            "Content-Type": "application/json; charset=utf-8",
+          });
+        },
+      };
+      await handler(fakeReq, fakeRes);
       return;
     }
 

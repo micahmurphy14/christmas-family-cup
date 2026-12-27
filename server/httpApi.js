@@ -43,6 +43,12 @@ async function withStore(fn) {
   });
 }
 
+function browserOrigin(headers) {
+  const origin = String(headers.origin || headers.Origin || "").split(",")[0].trim();
+  if (/^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(origin)) return origin.replace(/\/$/, "");
+  return null;
+}
+
 function parseBody(body) {
   if (!body) return {};
   if (typeof body === "string") {
@@ -85,6 +91,7 @@ export async function handleApi({ method, path, query = {}, body = {}, headers =
             secure: String(headers["x-forwarded-proto"] || "").split(",")[0].trim() === "https",
             protocol: String(headers["x-forwarded-proto"] || "").split(",")[0].trim() || "http",
           }),
+          publicOrigin: browserOrigin(headers),
         },
       };
     }
